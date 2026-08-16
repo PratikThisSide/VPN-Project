@@ -76,6 +76,10 @@ openmesh:
   admin:
     bootstrap-email: ${OPENMESH_ADMIN_EMAIL:}
     bootstrap-password: ${OPENMESH_ADMIN_PASSWORD:}
+  node:
+    stale-detection-enabled: ${NODE_STALE_DETECTION_ENABLED:true}
+    stale-after: ${NODE_STALE_AFTER:PT10M}
+    stale-check-ms: ${NODE_STALE_CHECK_MS:60000}
 
 info:
   app:

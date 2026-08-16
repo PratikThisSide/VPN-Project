@@ -59,7 +59,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             HttpMessageNotReadableException.class,
-            MissingServletRequestParameterException.class
+            MissingServletRequestParameterException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class
     })
     public ResponseEntity<ProblemDetail> handleBadRequest(Exception ex) {
         return ResponseEntity.badRequest().body(toProblemDetail(

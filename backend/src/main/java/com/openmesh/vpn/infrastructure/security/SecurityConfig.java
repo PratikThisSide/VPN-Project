@@ -22,9 +22,12 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final AgentAuthenticationFilter agentAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+                          AgentAuthenticationFilter agentAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.agentAuthenticationFilter = agentAuthenticationFilter;
     }
 
     @Bean
@@ -50,7 +53,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/password/**",
-                                "/api/v1/auth/email/**"
+                                "/api/v1/auth/email/**",
+                                "/api/v1/agent/**"
                         ).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(eh -> eh
@@ -60,6 +64,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, ex) ->
                                 writeProblem(response, HttpStatus.FORBIDDEN, "FORBIDDEN",
                                         "You do not have permission to perform this action")))
+                .addFilterBefore(agentAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
