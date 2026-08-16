@@ -1,0 +1,39 @@
+# Secrets — never commit
+.env
+*.env
+!.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+*.keystore
+
+# Backend
+backend/target/
+*.log
+hs_err_pid*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Agent
+vpn-agent/agent
+vpn-agent/agent.exe
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# Infrastructure runtime
+infrastructure/data/
+infrastructure/grafana-data/
+infrastructure/prometheus-data/
+infrastructure/generated/
