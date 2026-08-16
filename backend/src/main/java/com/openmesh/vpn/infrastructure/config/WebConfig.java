@@ -1,7 +1,9 @@
 package com.openmesh.vpn.infrastructure.config;
 
+import com.openmesh.vpn.infrastructure.web.RateLimitInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
@@ -11,9 +13,11 @@ public class WebConfig implements WebMvcConfigurer {
     private static final long MAX_AGE_SECONDS = 3600;
 
     private final OpenMeshProperties properties;
+    private final RateLimitInterceptor rateLimitInterceptor;
 
-    public WebConfig(OpenMeshProperties properties) {
+    public WebConfig(OpenMeshProperties properties, RateLimitInterceptor rateLimitInterceptor) {
         this.properties = properties;
+        this.rateLimitInterceptor = rateLimitInterceptor;
     }
 
     @Override
@@ -25,5 +29,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .exposedHeaders("X-Trace-Id", "Link", "X-Total-Count")
                 .allowCredentials(false)
                 .maxAge(MAX_AGE_SECONDS);
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(rateLimitInterceptor)
+                .addPathPatterns("/api/v1/**");
     }
 }

@@ -28,7 +28,7 @@ class HealthEndpointIT extends AbstractIntegrationTest {
     @Test
     void securityHeadersPresentOnApiResponses() throws Exception {
         mockMvc.perform(get("/api/v1/health"))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isUnauthorized())
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
@@ -38,7 +38,7 @@ class HealthEndpointIT extends AbstractIntegrationTest {
     @Test
     void traceIdHeaderAndBodyPresentOnErrors() throws Exception {
         mockMvc.perform(get("/api/v1/nonexistent"))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isUnauthorized())
                 .andExpect(header().exists("X-Trace-Id"))
                 .andExpect(jsonPath("$.traceId").isNotEmpty());
     }

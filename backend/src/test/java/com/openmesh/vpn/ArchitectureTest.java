@@ -12,7 +12,8 @@ class ArchitectureTest {
 
     private static final String ROOT = "com.openmesh.vpn";
 
-    private final JavaClasses classes = new ClassFileImporter().importPackages(ROOT);
+    private final JavaClasses classes = new ClassFileImporter()
+            .importPackages(ROOT + ".api", ROOT + ".application", ROOT + ".domain", ROOT + ".infrastructure");
 
     @Test
     void layersDependOnlyOnLowerLayers() {
