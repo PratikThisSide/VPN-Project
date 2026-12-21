@@ -1,89 +1,57 @@
-# OpenMesh VPN — Local Development (Windows)
+# Local development
 
-| Field | Value |
-|---|---|
-| Document version | 1.0 (2026-08-16) |
+## Prerequisites
 
-## 1. Prerequisites (verified on the reference machine)
+- JDK 21 and Git
+- Docker with the Compose plugin and a running Docker engine
+- Bash, such as Git Bash on Windows
+- OpenSSL if you use the example command to generate a local JWT secret
 
-| Tool | Required | Reference machine | Status |
-|---|---|---|---|
-| OS | Windows 10/11 | Windows | OK |
-| JDK | 21 (LTS) | 11.0.30 | **MISSING — install Temurin 21** |
-| Maven | via `./mvnw` wrapper | not installed | wrapper bundled (no install needed) |
-| Node.js | ≥ 20 | v24.14.0 | OK |
-| npm | ≥ 10 | 11.9.0 | OK |
-| Docker Desktop | ≥ 24 | 29.7.2 | **installed, daemon not running — start it** |
-| Git | ≥ 2.40 | 2.54.0 | OK |
+The Maven wrapper in `backend/` downloads Maven on first use.
 
-Java install (one of):
+## Configure and start the services
 
-```powershell
-winget install EclipseAdoptium.Temurin.21.JDK
-# verify
-java -version   # must report 21
-```
-
-## 2. Start infrastructure (Docker Compose)
-
-```powershell
-cd infrastructure
-copy .env.example .env      # fill placeholder passwords
-docker compose up -d
-docker compose ps           # postgres, redis, prometheus, grafana, nginx
-```
-
-| Service | URL | Port |
-|---|---|---|
-| PostgreSQL | localhost | 5433* |
-| Redis | localhost | 6379 |
-| Prometheus | http://localhost:9090 | 9090 |
-| Grafana | http://localhost:3000 (admin/admin, change it) | 3000 |
-
-*On workstations with a native PostgreSQL or Apache on 5432/8080, the stack
-runs on 5433 / backend 8081. Defaults are set in `.env` (see `.env.example`).
-Render Prometheus' scrape config first:
+Run from the repository root.
 
 ```bash
-bash scripts/render-infra.sh   # generates infrastructure/generated/prometheus.yml
-docker compose up -d
+test -f backend/.env || cp backend/.env.example backend/.env
+test -f infrastructure/.env || cp infrastructure/.env.example infrastructure/.env
+openssl rand -hex 32
 ```
 
-## 3. Backend
+Put the generated value in `JWT_SECRET` in `backend/.env`. Keep the database settings in both files in sync. If you change `SERVER_PORT`, set `BACKEND_PORT` to the same value in `infrastructure/.env`.
 
-```powershell
+```bash
+bash scripts/infrastructure/render.sh
+docker compose --project-directory infrastructure up -d
+docker compose --project-directory infrastructure ps
+```
+
+The renderer writes `infrastructure/generated/prometheus.yml`. Run it again and recreate the Prometheus container after changing the backend scrape port.
+
+## Run the control plane
+
+```bash
 cd backend
-copy .env.example .env
-set -a; source ../.env 2>/dev/null   # or set vars in your shell / IDE run config
-./mvnw spring-boot:run                # or: ./mvnw -DskipTests package && java -jar target/*.jar
+set -a
+. ./.env
+set +a
+bash ./mvnw spring-boot:run
 ```
 
-- API: http://localhost:8080/api/v1
-- Swagger UI (dev profile): http://localhost:8080/swagger-ui.html
-- Actuator health: http://localhost:8080/actuator/health
+| Service | Default address |
+| --- | --- |
+| Swagger UI | [localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html) |
+| Actuator health | [localhost:8081/actuator/health](http://localhost:8081/actuator/health) |
+| PostgreSQL | `localhost:5433` |
+| Redis | `localhost:6379` |
+| Prometheus | [localhost:9090](http://localhost:9090) |
+| Grafana | [localhost:3000](http://localhost:3000) |
 
-## 4. Frontend
+Grafana credentials are set in `infrastructure/.env`. The infrastructure example supplies local development defaults.
 
-```powershell
-cd frontend
-npm ci
-npm run dev        # http://localhost:5173, proxied to :8080
-```
+## Run the tests
 
-## 5. Tests
+From `backend/`, run `bash ./mvnw verify`. The integration tests start PostgreSQL and Redis using Testcontainers, which needs a working Docker engine.
 
-```powershell
-cd backend
-./mvnw verify              # unit + integration (Testcontainers) + ArchUnit
-cd ../frontend
-npm run lint && npm test
-```
-
-## 6. Common issues
-
-- **Docker not running**: start Docker Desktop, wait for the engine, retry.
-- **Port 5432 in use**: change the host port mapping in `docker-compose.yml`.
-- **`mvnw` not executable/JAVA_HOME**: ensure JDK 21 is the active java
-  (`java -version`) and `JAVA_HOME` points to the Temurin 21 install.
-- **CORS errors**: dev Vite proxy handles same-origin; do not call :8080
-  directly from the browser unless the CORS allowlist includes :5173.
+Open `docs/index.html` from the repository root to preview the project showcase. The [dashboard](../../frontend/README.md) and [Linux agent](../../vpn-agent/README.md) are documented on the roadmap.

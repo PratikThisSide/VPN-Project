@@ -34,7 +34,54 @@ for reliable 24/7 operation — free tiers are not an SLA.
 - Free-tier IPs may appear on some spam/VPN lists; streaming sites may block
   datacenter IPs. Documented, not "featured".
 
-## 3. Provisioning steps (scripted later in `scripts/`)
+## 3. Quick start (scripted)
+
+Generate a local key set with `bash scripts/vpn/generate-keys.sh .wg-keys`.
+The output stays in `.wg-keys/` (git-ignored).
+
+| Key | File | Purpose |
+|---|---|---|
+| Server private | `.wg-keys/server.key` | Stays on server only, never shared |
+| Server public | `.wg-keys/server.pub` | Shared with clients |
+| Client private | `.wg-keys/client.key` | Stays on client only, never shared |
+| Client public | `.wg-keys/client.pub` | Added as peer on server |
+| Preshared key | `.wg-keys/preshared.key` | Extra symmetric encryption layer |
+
+See the [client config example](../../infrastructure/wireguard/openmesh-client.conf.example) for the expected fields.
+
+### Full provisioning workflow
+
+```bash
+# 1. Provision a US VPS (see section 1 — Oracle Cloud Always Free recommended)
+#    Note the public IPv4 address.
+
+# 2. Set up the server remotely:
+SERVER_PRIVKEY=$(cat .wg-keys/server.key)
+CLIENT_PUBKEY=$(cat .wg-keys/client.pub)
+CLIENT_PSK=$(cat .wg-keys/preshared.key)
+VPS_IP='your-vps-public-ip'
+{
+  printf "export SERVER_PRIVKEY='%s'\n" "$SERVER_PRIVKEY"
+  printf "export CLIENT_PUBKEY='%s'\n" "$CLIENT_PUBKEY"
+  printf "export CLIENT_PSK='%s'\n" "$CLIENT_PSK"
+  cat scripts/vpn/vpn-server-setup.sh
+} | ssh "root@$VPS_IP" 'bash -s'
+
+# 3. Generate client config with real server IP:
+bash scripts/vpn/generate-client-config.sh \
+  "$(cat .wg-keys/server.pub)" \
+  "$(cat .wg-keys/client.key)" \
+  "$VPS_IP" \
+  "$(cat .wg-keys/preshared.key)"
+
+# 4. Import openmesh-client.conf into WireGuard on Windows
+#    (WireGuard GUI → Import tunnel(s) from file)
+
+# 5. Connect and verify:
+bash scripts/vpn/verify-vpn.sh
+```
+
+## 4. Manual provisioning steps (if not using scripts)
 
 ```bash
 # 1. Create the instance (OCI console or CLI)
@@ -55,7 +102,7 @@ sudo sysctl --system
 # iptables masquerade (via wg-quick PostUp or persistent rule)
 ```
 
-## 4. WireGuard server layout (used by the agent)
+## 5. WireGuard server layout (used by the agent)
 
 ```ini
 # /etc/wireguard/wg0.conf  (server side)
@@ -76,7 +123,7 @@ AllowedIPs = 10.100.0.2/32
 - VPN DNS on the server: dnsmasq listening on 10.100.0.1 (Phase 9), upstreams
   configurable; `AllowedIPs` client-side includes DNS + 0.0.0.0/0.
 
-## 5. Agent installation
+## 6. Agent installation
 
 ```bash
 # build locally (requires Go 1.22+):  cd vpn-agent && go build ./cmd/agent
@@ -96,7 +143,7 @@ Then register the server in the admin API (`POST /api/v1/admin/servers` →
 `POST /api/v1/admin/servers/{id}/register-agent` → token shown once → start
 agent).
 
-## 6. Phase 4 verification checklist (real end-to-end)
+## 7. Phase 4 verification checklist (real end-to-end)
 
 ```bash
 sudo wg show                        # peer present
@@ -108,7 +155,7 @@ dig @10.100.0.1 example.com         # VPN DNS works
 
 Only after this checklist passes is the VPN claimed to work (Rule 10).
 
-## 7. Firewall summary (server)
+## 8. Firewall summary (server)
 
 | Port | Proto | Purpose | Source |
 |---|---|---|---|

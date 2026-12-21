@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the architecture of OpenMesh VPN, a self-hosted WireGuard management platform.">
+  <meta name="theme-color" content="#0b131a">
+  <title>OpenMesh VPN | Project showcase</title>
+  <link rel="stylesheet" href="showcase/assets/style.css">
+  <script src="showcase/assets/explorer.js" defer></script>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>OpenMesh</a>
+    <nav aria-label="Main">
+      <a href="#explorer">Architecture</a>
+      <a href="#build">Build status</a>
+      <a href="#docs">Docs</a>
+    </nav>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">Self-hosted · WireGuard</p>
+        <h1 id="title">OpenMesh<br><em>VPN.</em></h1>
+        <p>Manage accounts, devices, and VPN nodes from a Spring Boot control plane, with WireGuard carrying traffic directly to the server.</p>
+        <a class="primary" href="#explorer">Explore the network <span aria-hidden="true">↓</span></a>
+      </div>
+      <img class="hero-art" src="showcase/assets/network.png" alt="" width="1440" height="560">
+    </section>
+
+    <section id="explorer" class="section" aria-labelledby="explorer-heading">
+      <div class="section-heading">
+        <h2 id="explorer-heading">Network explorer</h2>
+        <p>Choose a path to see which components it passes through.</p>
+      </div>
+      <div class="explorer">
+        <div class="controls" role="group" aria-label="Choose a network path" hidden>
+          <button type="button" data-path="management" aria-pressed="true" aria-controls="flow">Management</button>
+          <button type="button" data-path="tunnel" aria-pressed="false" aria-controls="flow">VPN tunnel</button>
+          <button type="button" data-path="metrics" aria-pressed="false" aria-controls="flow">Metrics</button>
+        </div>
+        <div id="flow" aria-live="polite" aria-atomic="true">
+          <ol class="flow" aria-label="Components in order">
+            <li><strong>Client or operator</strong><span>Account and device requests</span></li>
+            <li><strong>Spring Boot API</strong><span>Authentication and node state</span></li>
+            <li><strong>PostgreSQL + Redis</strong><span>Persistence and rate limiting</span></li>
+          </ol>
+          <p class="flow-note">HTTPS requests go to the control plane. PostgreSQL stores state and Redis tracks rate limits.</p>
+        </div>
+        <noscript><p>See the architecture overview for the VPN tunnel and monitoring paths.</p><img src="assets/readme/architecture.png" alt="The WireGuard client connects directly to the VPN server. Prometheus scrapes the Spring Boot API and supplies Grafana."></noscript>
+      </div>
+    </section>
+
+    <section id="build" class="section" aria-labelledby="build-heading">
+      <div class="section-heading"><h2 id="build-heading">Build status</h2></div>
+      <div class="cards">
+        <article><p class="status">Implemented</p><h3>Control plane</h3><p>Accounts, sessions, role-based access, registered devices, and node heartbeats.</p></article>
+        <article><p class="status">Scripts available</p><h3>WireGuard setup</h3><p>Generate peer material, provision a Linux server, and verify a tunnel.</p></article>
+        <article><p class="status planned">Planned</p><h3>Dashboard and agent</h3><p>A React dashboard and Go agent are outlined in the project roadmap.</p></article>
+      </div>
+    </section>
+
+    <section id="docs" class="section" aria-labelledby="docs-heading">
+      <div class="section-heading"><h2 id="docs-heading">Documentation</h2></div>
+      <div class="doc-list">
+        <a href="deployment/LOCAL.md">Local quickstart <span aria-hidden="true">↗</span></a>
+        <a href="deployment/VPN_SERVER.md">WireGuard server setup <span aria-hidden="true">↗</span></a>
+        <a href="architecture/HLD.md">System design <span aria-hidden="true">↗</span></a>
+        <a href="architecture/IMPLEMENTATION_PLAN.md">Implementation roadmap <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>OpenMesh VPN</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

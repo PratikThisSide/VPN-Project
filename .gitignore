@@ -8,6 +8,13 @@
 **/*.jks
 *.keystore
 
+# WireGuard secrets
+.wg-keys/
+.wg-keys;*/
+openmesh-client.conf*
+!infrastructure/wireguard/openmesh-client.conf.example
+*.wg.conf
+
 # Backend
 backend/target/
 *.log

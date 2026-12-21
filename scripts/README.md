@@ -1,13 +1,8 @@
-# scripts/
+# Operations scripts
 
-Provisioning and helper scripts for OpenMesh VPN.
+| Folder | Entry point | Purpose |
+| --- | --- | --- |
+| [infrastructure](infrastructure/) | `bash scripts/infrastructure/render.sh` | Render the Prometheus scrape configuration from `infrastructure/.env`. |
+| [vpn](vpn/) | [WireGuard workflow](vpn/README.md) | Generate local keys and client configs, provision a server, and verify a tunnel. |
 
-Planned additions:
-
-- `provision-vpn-server.sh` — Ubuntu WireGuard server bootstrap (Phase 4)
-- `build-agent.sh` — build the vpn-agent static binary (Phase 5)
-- `check-secrets.sh` — pre-commit scan for key material (all phases)
-- `install-tools.ps1` — local dev toolchain bootstrap (JDK 21, Maven, Go)
-
-This project is developed from Git Bash on Windows but targets Linux servers;
-Shell scripts must stay POSIX-compatible (`#!/bin/sh` where possible).
+Run these commands from the repository root using Bash. The [local setup guide](../docs/deployment/LOCAL.md) covers the Compose stack and control plane.

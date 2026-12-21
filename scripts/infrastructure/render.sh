@@ -1,12 +1,12 @@
 #!/bin/sh
 # Render infrastructure config templates with values from infrastructure/.env.
-# Run from the repository root:  bash scripts/render-infra.sh
-# Complose substitutes .env only in compose YAML, not in mounted files;
+# Run from the repository root: bash scripts/infrastructure/render.sh
+# Compose substitutes .env only in compose YAML, not in mounted files;
 # this renders the files that need container-agnostic values (prometheus targets).
 
 set -eu
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 INFRA="$ROOT/infrastructure"
 GENERATED="$INFRA/generated"
 
